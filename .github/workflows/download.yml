@@ -1,0 +1,29 @@
+name: download
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Посилання на відео"
+        required: true
+      quality:
+        description: "Макс. висота (720, 1080...)"
+        default: "1080"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -U yt-dlp telethon cryptg
+      - run: python send.py
+        env:
+          URL: ${{ github.event.inputs.url }}
+          QUALITY: ${{ github.event.inputs.quality }}
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          INSECURE: "1"
